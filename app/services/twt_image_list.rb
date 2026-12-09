@@ -4,12 +4,14 @@
 # 
 # =============================================================================
 class TwtImage
-    attr_accessor :tweet_id, :pic_no, :file_path
+    attr_accessor :tweet_id, :pic_no, :file_path, :base64str, :download_datetime
 
-    def initialize(tweet_id, pic_no, file_path)
+    def initialize(tweet_id, pic_no, file_path, base64str, download_datetime)
         @tweet_id = tweet_id
         @pic_no = pic_no
         @file_path = file_path
+        @base64str = base64str
+        @download_datetime = download_datetime
     end
 
     def <=>(other)
@@ -62,9 +64,13 @@ class TwtImageList
         @list = []
 
         img_path_list.each do |fpath|
-            #tweet_id, pic_no = Twt::get_tweet_info_from_filepath(fpath)
-            tweet_id, pic_no = TweetInfo::get_tweet_info_from_filepath(fpath)
-            @list << TwtImage.new(tweet_id, pic_no, fpath)
+            #tweet_id, pic_no = TweetInfo::get_tweet_info_from_filepath(fpath)
+            tweet_id, pic_no, media_id, base64str = TweetInfo::get_tweet_info_ex(File.basename fpath)
+            if tweet_id == 0
+                tweet_id = media_id
+            end
+            download_datetime = nil
+            @list << TwtImage.new(tweet_id, pic_no, fpath, base64str, download_datetime)
         end
         @list.sort_by! {|x| [x.tweet_id, -x.pic_no, x.file_path]}
         @list.reverse! if new2old

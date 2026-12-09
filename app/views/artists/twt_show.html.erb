@@ -158,28 +158,34 @@
 <% tweet_ids = Twt::get_twt_tweet_ids_from_txts(@twtid) %>
 <% if tweet_ids.size == 0 %>
     なし
-<% end %>
-<% tweet_ids.reverse.each do |x| %>
-    [<%= smart_date Twt::get_timestamp(x) %>]
-    <% url = Twt::twt_tweet_url(@twtid, x) %>
-    <%= link_to_ex(url, url) %>
+<% else %>
+    <% tweet_ids.reverse.each do |x| %>
+        [<%= smart_date Twt::get_timestamp(x) %>]
+        <% url = Twt::twt_tweet_url(@twtid, x) %>
+        <%= link_to_ex(url, url) %>
 
-    <% paths = Twt::search_tweet(@twt_pic_path_list, x) %>
-    <% if paths.size > 0 %>
-        ファイルあり
-    <% else %>
-        <% tweet = Tweet.find_by(tweet_id: x) %>
-        <% if tweet %>
-            DBに登録あり→   "<%= tweet.status %>"@<%= tweet.screen_name %>
+        <% paths = Twt::search_tweet(@twt_pic_path_list, x) %>
+        <% if paths.size > 0 %>
+            ファイルあり
         <% else %>
-            DBにも登録無し
-            <% url2 = Twt::twt_tweet_url_dev(x) %>
-            <%= link_to_ex(url2, url2) %>
+            <% tweet = Tweet.find_by(tweet_id: x) %>
+            <% if tweet %>
+                DBに登録あり→   "<%= tweet.status %>"@<%= tweet.screen_name %>
+            <% else %>
+                DBにも登録無し
+                <% url2 = Twt::twt_tweet_url_dev(x) %>
+                <%= link_to_ex(url2, url2) %>
 
-            [<%= link_to_ex "☆New tweet☆", new_tweet_path(tweet_id: x, screen_name: @twtid, status: Tweet::StatusEnum::SAVED) %>]
+                [<%= link_to_ex "☆New tweet☆", new_tweet_path(tweet_id: x, screen_name: @twtid, status: Tweet::StatusEnum::SAVED) %>]
+            <% end %>
         <% end %>
+        <br>
     <% end %>
-    <br>
+
+    <% tweet_id = tweet_ids.first %>
+    <span style="background-color: pink;">
+        <%= Twt::tweet_id_with_comma(tweet_id) %>
+    </span>
 <% end %>
 
 <hr />

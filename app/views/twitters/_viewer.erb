@@ -1,5 +1,6 @@
 
 <div id="<%= dom_id twitter %>">
+    <%# if @twt_pic_path_list.size > 300 %>
     <% if false %>
         <% p_unit = :beginning_of_month %>
     <% else %>
@@ -50,14 +51,35 @@
 
         <% datetime_str = k.strftime(time_fmt_str) %>
         <div id="<%= datetime_str %>">
-            <h3><%= datetime_str %>(<%= v.size %>)</h3>
+            <h3>
+                <%= datetime_str %>(<%= v.size %>)
+            </h3>
         </div>
 
-        <%= h.keys %><br />
+        <% h_keys = h.keys %>
+        [
+        <%= Twt::tweet_id_with_comma h_keys.last %>
+        <% if h_keys.size > 1 %>
+            -
+            <%= Twt::tweet_id_with_comma h_keys.first %>
+        <% end %>
+        ]
+        <br />
+        
+        <% base64str_list = [] %>
         <% h.each do |k, e| %>
-            <% e.sort.each do |e| %>
-                <%= image_link(e.file_path, get_image_class(e.first_pic?)) %>
+            <% e.sort.each do |img| %>
+                <%= image_link(img.file_path, get_image_class(img.first_pic?)) %>
+                <% if img.base64str.presence %>
+                    <% base64str_list << img.base64str %>
+                    =<%= base64str_list.size %>
+                <% end %>
             <% end %>
+        <% end %>
+
+        <% if base64str_list.size > 0 %>
+            <br />
+            [<%= base64str_list.each.with_index(1).map { |v, i| %(#{i}:"#{v}") }.join(", ") %>]
         <% end %>
 
         <% tweet_id_bak = h.keys.last %>

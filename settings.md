@@ -11,13 +11,60 @@ PxDl/${userName}(${userId})/${YY}-${MM}-${DD} ${title}(${id})/${page2}
 # ブックマークレット（tempermonekey動かないので？）
 ## twitterの複数枚画像の横スクロールを2x2グリッド表示のサムネイルにする
 javascript:(function() {     
-    const oldStyle = document.getElementById('x-image-grid-fixer-style');     if (oldStyle) oldStyle.remove();      const style = document.createElement('style');     style.id = 'x-image-grid-fixer-style';     style.textContent = `         div[data-testid="ScrollSnap-List"] {             display: grid !important;             grid-template-columns: repeat(2, 1fr) !important;             gap: 8px !important;             overflow: visible !important;             width: 100% !important;             margin: 0 !important;             padding: 0 !important;             transform: none !important;         }         div[data-testid="ScrollSnap-List"] > div[role="presentation"] {             width: 100% !important;             max-width: none !important;             transform: none !important;         }     `;     document.head.appendChild(style);      const fixElements = () => {         const lists = document.querySelectorAll('div[data-testid="ScrollSnap-List"]');         lists.forEach(list => {             list.style.display = 'grid';             list.style.gridTemplateColumns = 'repeat(2, 1fr)';             list.style.overflow = 'visible';         });     };      fixElements();      const observer = new MutationObserver(() => {         fixElements();     });      
-    observer.observe(document.body, {         childList: true,         subtree: true     });      
+    const oldStyle = document.getElementById('x-image-grid-fixer-style');
+    if (oldStyle)
+        oldStyle.remove();
+    const style = document.createElement('style');
+    style.id = 'x-image-grid-fixer-style';
+    style.textContent = `         div[data-testid="ScrollSnap-List"] {             display: grid !important;             grid-template-columns: repeat(2, 1fr) !important;             gap: 8px !important;             overflow: visible !important;             width: 100% !important;             margin: 0 !important;             padding: 0 !important;             transform: none !important;         }         div[data-testid="ScrollSnap-List"] > div[role="presentation"] {             width: 100% !important;             max-width: none !important;             transform: none !important;         }     `;
+    document.head.appendChild(style);
+    const fixElements = () => {
+        const lists = document.querySelectorAll('div[data-testid="ScrollSnap-List"]');
+        lists.forEach(list => {
+            list.style.display = 'grid';
+            list.style.gridTemplateColumns = 'repeat(2, 1fr)';
+            list.style.overflow = 'visible';
+        });
+    };
+    fixElements();
+    const observer = new MutationObserver(() => {
+        fixElements();
+    });      
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });      
     console.log('X%E3%81%AE%E7%94%BB%E5%83%8F%E3%82%B0%E3%83%AA%E3%83%83%E3%83%89%E5%8C%96%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%8C%E4%BD%9C%E5%8B%95%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82');
 
     document.addEventListener('contextmenu', function(e) {
         e.stopPropagation();
     }, true);
+
+
+    const ICON_COLOR = '#00ff00';
+
+    const targetPath = "M2 8.5C2 7.12 3.12 6 4.5 6h11C16.88 6 18 7.12 18 8.5v11c0 1.38-1.12 2.5-2.5 2.5h-11C3.12 22 2 20.88 2 19.5v-11zM19.5 4c.28 0 .5.22.5.5v13.45c1.14-.23 2-1.24 2-2.45v-11C22 3.12 20.88 2 19.5 2h-11c-1.21 0-2.22.86-2.45 2H19.5z";
+
+    function changeIconColor() {
+        const svgs = document.querySelectorAll('svg[viewBox="0 0 24 24"]');
+        svgs.forEach(svg => {
+            const path = svg.querySelector('path');
+            if (path && path.getAttribute('d') === targetPath) {
+                svg.style.setProperty('color', ICON_COLOR, 'important');
+                svg.style.setProperty('fill', ICON_COLOR, 'important');
+            }
+        });
+    }
+
+    if (window.xMultipleIconObserver) {
+        window.xMultipleIconObserver.disconnect();
+    }
+
+    window.xMultipleIconObserver = new MutationObserver(() => changeIconColor());
+    window.xMultipleIconObserver.observe(document.body, { childList: true, subtree: true });
+
+    changeIconColor();
+    console.log(`%c[Success] 複数画像アイコンの色を ${ICON_COLOR} に変更し、自動監視を開始しました。`, `color: ${ICON_COLOR}; font-weight: bold;`);
 })();
 
 
@@ -28,6 +75,55 @@ javascript:(function(){
         e.stopPropagation();
     }, true);
 })();
+
+## クリップボード
+javascript:(
+    async()=>{
+        try{
+            const text=await navigator.clipboard.readText();
+            const m=text.match(/\/media\/([^/?#]+)/);
+            if(!m)
+             return alert("クリップボードに対象URLがありません:\n"+text);
+            await navigator.clipboard.writeText(m[1]);
+            alert("コピーしました: "+m[1]);
+            }
+            catch(e){
+                alert("クリップボードの読み取りまたは書き込みに失敗しました。ブラウザの権限を確認してください。");
+            }
+        }
+    )();
+
+
+# ###############################
+# twtのメディアタブで複数画像のアイコンの色を変更 //ブックマークレット用
+# ###############################
+javascript:(function(){
+    const ICON_COLOR = '#00ff00';
+
+    const targetPath = "M2 8.5C2 7.12 3.12 6 4.5 6h11C16.88 6 18 7.12 18 8.5v11c0 1.38-1.12 2.5-2.5 2.5h-11C3.12 22 2 20.88 2 19.5v-11zM19.5 4c.28 0 .5.22.5.5v13.45c1.14-.23 2-1.24 2-2.45v-11C22 3.12 20.88 2 19.5 2h-11c-1.21 0-2.22.86-2.45 2H19.5z";
+
+    function changeIconColor() {
+        const svgs = document.querySelectorAll('svg[viewBox="0 0 24 24"]');
+        svgs.forEach(svg => {
+            const path = svg.querySelector('path');
+            if (path && path.getAttribute('d') === targetPath) {
+                svg.style.setProperty('color', ICON_COLOR, 'important');
+                svg.style.setProperty('fill', ICON_COLOR, 'important');
+            }
+        });
+    }
+
+    if (window.xMultipleIconObserver) {
+        window.xMultipleIconObserver.disconnect();
+    }
+
+    window.xMultipleIconObserver = new MutationObserver(() => changeIconColor());
+    window.xMultipleIconObserver.observe(document.body, { childList: true, subtree: true });
+
+    changeIconColor();
+    console.log(`%c[Success] 複数画像アイコンの色を ${ICON_COLOR} に変更し、自動監視を開始しました。`, `color: ${ICON_COLOR}; font-weight: bold;`);
+})();
+
 
 # ###############################
 # twitterのメディアタブで。スクロール対応版？？？修正版URLを保存

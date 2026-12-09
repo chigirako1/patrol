@@ -861,6 +861,7 @@
     <% end %>
 <% end %>
 
+<!-- ファイルリスト -->
 <% if @url_file_list.presence %>
     <h2>yy</h2>
     <% rating_thre = 87 %>
@@ -919,14 +920,16 @@
         <% url_t_e = artists_twt_index_path(filename: file, hide_day: hide_day, pred: 5, target: ArtistsController::FileTarget::TWT_EXPERIMENT, force_disp_day: 90) %>
         <% url_p_e = artists_twt_index_path(filename: file, hide_day: hide_day, pred: 5, target: ArtistsController::FileTarget::PXV_EXPERIMENT, force_disp_day: 90) %>
         <% url_i   = artists_twt_index_path(filename: file, grp_sort_spec: TwittersController::GRP_SPC_T_DM + TwittersController::GRP_SPC_T_RR_S_AZ, target: ArtistsController::FileTarget::FT_TWT_I) %>
-        <%# grp_str = "[{残url_cnt件}]{p50}件~|{tweet_dt週前}#{Twitter::TWT_H_SEPARATOR}【{r}】|{az}" %>
-        <%# grp_str = "[{残url_cnt件}]{p15}件~#{Twitter::TWT_H_SEPARATOR}{aw}週|【{r}】" %>
-        <% grp_str = "[{残url_cnt件}]{am}ヶ月#{Twitter::TWT_H_SEPARATOR}{p25}件~|{az}" %>
-        <% url_cnt = artists_twt_index_path(filename: file, grp_sort_spec: grp_str, target: ArtistsController::FileTarget::TWT_PXV_ALL) %> 
-        <% grp_str2 = "[{残url_cnt件}]【{r5}】~|{p50}件~#{Twitter::TWT_H_SEPARATOR}{az}" %>
-        <% url_cnt2 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str2, target: ArtistsController::FileTarget::TWT_PXV_ALL) %> 
 
-        <%= file %>
+        <% grp_str3 = "{[残url_cnt0件]}{am}ヶ月【{r4}～】#{Twitter::TWT_H_SEPARATOR}{px15}件~" %>
+        <% url_cnt3 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str3, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
+        <% grp_str2 = "{[残url_cnt件]}【{r4}~】|{p15}件~#{Twitter::TWT_H_SEPARATOR}{az}" %>
+        <% url_cnt2 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str2, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
+        <%# grp_str = "{[残url_cnt件]}{am}ヶ月#{Twitter::TWT_H_SEPARATOR}{p25}件~|{az}" %>
+        <% grp_str = "{[残url_cnt件]}{am}ヶ月#{Twitter::TWT_H_SEPARATOR}【{r4}~】{px15}件~" %>
+        <% url_cnt1 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
+
+        "<%= file %>"
         | <%= link_to_ex("all", url_all) %>
         |■
         | <%= link_to_ex("未登録twt", url_t_u) %>
@@ -936,9 +939,17 @@
         | <%= link_to_ex("実験twt", url_t_e) %>
         | <%= link_to_ex("実験pxv", url_p_e) %>
         | <%= link_to_ex(file + "[i]", url_i) %>
-        | <%= link_to_ex("urlcnt", url_cnt) %>
-        | <%= link_to_ex("urlcnt2", url_cnt2) %>
-        <br />
+        |■
+        | <%= link_to_ex("urlcnt残件なし用", url_cnt3) %>
+        | <%= link_to_ex("urlcnt予測数数順", url_cnt2) %>
+        | <%= link_to_ex("urlcntアクセス日順", url_cnt1) %>
+        "<%= file %>"
+
+        <% if d.month % 3 == 0 %>
+            <hr />
+        <% else %>
+            <br />
+        <% end %>
     <% end %>
 
     <h2>file list (<%= @url_file_list.size %>)</h2>
@@ -994,6 +1005,7 @@
             <h4>
                 <%= idx += 1 %>.
                 "<%= elem.dirname %>"
+                (<%= elem.file_cnt %>ファイル)
             </h4>
             
             <% if elem.twt %>
@@ -1068,29 +1080,33 @@
                 <% grp_sort = TwittersController::GRP_SORT::GRP_SORT_SPEC %>
                 <% grp_sort_sp = "{dm}::{r}" %>
                 <% url = twitters_path(mode: TwittersController::ModeEnum::MODE_SEARCH, search_word: search_word, grp_sort_by: grp_sort, grp_sort_spec: grp_sort_sp) %>
+                "<%= search_word %>"
                 [<%= link_to_ex("■検索■", url) %>]
                 <%= link_to_ex(%!☆twt☆!, artist_twt_path(elem.dirname)) %>
 
                 <% results = Twt::search_new_screen_name_from_txt(@unknown_screen_name_list, elem.search_word2) %>
                 <% if results.presence %>
-                    未登録ユーザー：<%= results.size %>件
                     <br />
-                    <% results.each do |x| %>
-                        - "<%= x %> "
+                    未登録ユーザー("<%= elem.search_word2 %>")：<%= results.size %>件▽
+                    <br />
+                    <% results.first(15).each do |x| %>
+                        ・"<%= x %> "
                         <%= link_to_ex("▶@" + x, Twt::twt_user_media_url(x)) %>
-                        <%= link_to_ex(%!☆twt☆!, artist_twt_path(x)) %>
+                        (<%= link_to_ex("画像タブ", Twt::twt_user_photo_url(x)) %>)
+                        [<%= link_to_ex(%!☆twt☆(#{x})!, artist_twt_path(x)) %>]
                         <br />
                     <% end %>
                 <% end %>
 
-                <% result = Twitter.search_records(search_word, Twitter::DRAWING_METHOD::DM_AI) %>
-                <% hhh = 3 %>
+                <%# result = Twitter.search_records(search_word, Twitter::DRAWING_METHOD::DM_AI) %>
+                <% result = Twitter.search_records(search_word) %>
+                <% hhh = 5 %>
                 <%= %!(#{result.size})! if result.size > hhh %>
 
                 <% if result.size > 0 and result.size <= hhh %>
-                    <%= results.size %>件
+                    全<%= result.size %>件
                     <% result.each do |twt| %>
-                        <br />
+                        <hr />
                         ■<%= "【#{dm_icon(twt.drawing_method)}#{twt.rating}】#{twt.twtname}" %><b><%= "(@#{twt.twtid} )" %></b>
                         <br />
                         <%= twitter_info_tag_ex(twt.twtid) %>

@@ -371,7 +371,7 @@ module Pxv
 
             if dup
                 STDERR.puts %!重複するIDがあるので処理を中止しました。!
-                raise "dup"
+                #raise "dup"
             end
         end
 

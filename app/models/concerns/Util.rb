@@ -488,6 +488,22 @@ module Util
     def self.dup_list(list, n=2)
         duplicates = list.tally.select { |key, count| count > (n-1) }.keys
     end
+
+    # 配列内のユニークな値のうち、複数回（2回以上）出現する値の割合を返す
+    # @param array [Array]
+    # @param round_digits [Integer, nil] 小数点以下の桁数。nil の場合は整数（切り捨て）で返す
+    # @return [Integer, Float]
+    def self.duplicate_value_ratio(array, round_digits: nil)
+        return 0 if array.nil? || array.empty?
+
+        counts = array.tally
+        unique_count = counts.size
+        duplicate_count = counts.count { |_, count| count > 1 }
+
+        ratio = (duplicate_count.to_f / unique_count) * 100
+
+        round_digits ? ratio.round(round_digits) : ratio.to_i
+    end
 end
 
 #============================================================

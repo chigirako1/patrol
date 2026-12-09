@@ -209,14 +209,6 @@
         <% end %>
 
         (<%= show_pic_num %> files)
-        <% tweet_id_list = twt_pic_list.map {|x| x[2][0]} %>
-        <% pnum = Twt::image_num_a_post(tweet_id_list.first(100)) %>
-        <% if pnum > 1 %>
-            <b>1投稿あたりの平均画像数:</b>
-            <%= pnum %>
-            <font color="orange">★複数★</font>
-            <br />
-        <% end %>
     <% end %>
 
     <% if twitter.sp2? %>
@@ -421,6 +413,7 @@
     <!-- sp2 -->
     <% filelist2 = Twt::get_sp_pic_filelist2_by_twtid(@twitter.twtid) %>
     <% if filelist2.size > 0 %>
+        <hr />
         [<%= filelist2.size %>ファイル]
         <h4>
             SP2(<%= File.dirname filelist2.first %>)

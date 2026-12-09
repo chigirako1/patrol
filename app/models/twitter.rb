@@ -1200,7 +1200,12 @@ class Twitter < ApplicationRecord
                         w = self.last_access_datetime_days_elapsed / 7
                         m_s += "(#{w}週)"
                     end
-                    gkey_work = %!\t後回し:#{m_s}#{TWT_H_SEPARATOR}#{r_s}!
+
+                    if self.sp2?
+                        gkey_work = %!\t後回し(SP):#{m_s}#{TWT_H_SEPARATOR}#{r_s}!
+                    else
+                        gkey_work = %!\t後回し:#{m_s}#{TWT_H_SEPARATOR}#{r_s}!
+                    end
                     return gkey_work
                 end
             when "method"
@@ -1541,7 +1546,9 @@ class Twitter < ApplicationRecord
                     r_s = Util::format_num(self.rating, 1)
                     #gkey_work = "アクセス不可あり:残件#{self.url_list.todo_cnt}件" + TWT_H_SEPARATOR + "#{r_s}"
                     dm = %!995.AI(アクセス不可あり)!
-                    return %!#{prefix}[#{dm}]#{TWT_H_SEPARATOR}【#{r_s}】!
+                    grp_key = %!#{prefix}[#{dm}]#{TWT_H_SEPARATOR}【#{r_s}】!
+                    #grp_key = %!#{prefix}[#{dm}]【#{r_s}】#{TWT_H_SEPARATOR}!
+                    return grp_key
                 else
                     #r_s = Util::format_num(self.rating, 1)
                     #gkey_work = "アクセス不可あり" + TWT_H_SEPARATOR + "#{r_s}"

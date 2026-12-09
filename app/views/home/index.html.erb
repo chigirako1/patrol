@@ -54,7 +54,7 @@
 </div>
 
 <h2>計算</h2>
-tweet id:
+tweet id/:
 <input type=”text” id="tweet_id_text" value="" />
 <input type="button" value="calc" onclick="get_info();" />
 <p id="calc_result">result</p>
@@ -81,20 +81,27 @@ tweet id:
         let text_box = document.getElementById("tweet_id_text");
         let text = text_box.value;
 
-        let datetxt = ""
-        //let regex = /twitter\.com\/\w+\/status\/(\d+)/;
+
+        let result_str = "";
+
+        //https://pbs.twimg.com/media/xxxx?format=jpg&name=small
+        
+        let regex_twimg = /twimg\.com\/media\/(\w+)/;
         let regex = /(?:x|twitter)\.com\/\w+\/status\/(\d+)/;
-        if (regex.test(text)) {
+        if (regex_twimg.test(text)) {
+            let r = text.match(regex_twimg)
+            result_str = r[1];
+        } else if (regex.test(text)) {
             let r = text.match(regex)
             let n = Number(r[1]);
-            datetxt = get_date(n);
+            result_str = get_date(n);
         } else {
             let r = text.match(/(\d+)/)
             let n = Number(r[0]);
-            datetxt = get_date(n);
+            result_str = get_date(n);
         }
 
-        const result = document.querySelector('#calc_result');
-        result.textContent = datetxt;
+        const result_e = document.querySelector('#calc_result');
+        result_e.textContent = result_str;
     }
 </script>

@@ -53,7 +53,9 @@ module TwittersHelper
         if twt
             tag = twitter_info_tag(twt)
             if twt.sp2?
-                tag = %!<h3>SP#{ApplicationHelper::EMJ_SP}対象？</h3>! + tag
+                #tag = %!<h3>SP#{ApplicationHelper::EMJ_SP}対象？</h3>! + tag
+                tag = %!<span style="background-color: pink;">SP#{ApplicationHelper::EMJ_SP}対象？</span>! + tag
+                
             elsif twt.filesize_huge?
                 tag = %!<b>ファイルサイズ大</b>! + tag
             elsif br

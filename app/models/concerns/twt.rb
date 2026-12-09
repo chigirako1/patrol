@@ -510,7 +510,14 @@ module Twt
         datetime_t = get_timestamp tweet_id
 
         (pic_list||[]).each do |path|
-            datetime_m = Twt::get_timestamp_from_filepath path
+            #datetime_m = Twt::get_timestamp_from_filepath path
+            tweet_id, _, media_id, _ = TweetInfo::get_tweet_info_ex(File.basename path)
+            if media_id == nil
+                # ファイル名にtweet idが含まれる場合は対象外
+                next
+            end
+            datetime_m = get_timestamp(tweet_id)
+
             #STDERR.puts %!#{seconds}s #{datetime_t.to_f - datetime_m.to_f}\t"#{path}"\t#{datetime_t} <=> #{datetime_m}!
             if Util::within_last_n_seconds?(datetime_t, datetime_m, seconds)
                 twt_pic_file = TwtPicFile.new(path: path, timestamp: datetime_m)
@@ -1189,10 +1196,15 @@ module Twt
         StructFreq.new(freq_90d, freq_30d, freq_15d, avg)
     end
 
+    def self.multi_image_post_ratio(tweet_id_list)
+        Util::duplicate_value_ratio tweet_id_list
+    end
+
     def self.image_num_a_post(tweet_id_list)
         hash = {}#Hash.new {|h, k| h[k] = []}
 
-        tweet_id_list.first(100).each do |x|
+        #tweet_id_list.first(100).each do |x|
+        tweet_id_list.each do |x|
             #tweet_id, pic_no = x
             tweet_id = x
             #if tweet_id == 0
@@ -1420,22 +1432,31 @@ module Twt
 
     LOW_PRIORITY_IGNORE_KEY = "X00.低頻度&優先度低(最近アクセス)"
 
-    def self.get_key_elem_sub(twt, dayn, pred, chk, todo_cnt, unaccessible_twt_count)
+    def self.get_key_elem_sub(twt, dayn, pred, chk, todo_cnt, unaccessible_twt_count, lad_n)
 
-        freq_n = 330
+        freq_n = 350
         month_v = [dayn / 30, 9].min
         pred_val = Util::format_num(pred, 15).to_s + "件"
 
         if (chk or Tweet.has_acquisition_schedule?(twt.twtid) or todo_cnt > 0) and dayn > 0
-            if twt.update_frequency >= freq_n
-                return "020.取得対象物件あり[#{pred_val}](高頻度)"
+            if unaccessible_twt_count > 0
+                if twt.update_frequency >= freq_n
+                    key = "999.[取得不可物件あり]取得対象物件あり[#{pred_val}](高頻度)"
+                else
+                    key = "99#{month_v}.[取得不可物件あり]取得対象物件あり[#{pred_val}]"
+                end
             else
-                return "99#{month_v}.取得対象物件あり[#{pred_val}]"
+                if twt.update_frequency >= freq_n
+                    key = "098. 取得対象物件あり[#{pred_val}](高頻度)"
+                else
+                    key = "99#{month_v}. 取得対象物件あり[#{pred_val}]"
+                end
             end
+            return key
         end
 
-        if unaccessible_twt_count > 0
-            return "988.取得不可物件あり"
+        if unaccessible_twt_count > 0 and (twt.rating||0) >= 84
+            return "998.取得不可物件あり"
         end
 
         if !(twt.twtname.presence) and (twt.rating||0) >= 84
@@ -1475,6 +1496,10 @@ module Twt
         if dayn < 1
             STDERR.puts %!@#{twt.twtid}(#{twt.twtname})\t#{dayn}!
             return "600.当日取得した分"
+        end
+
+        if lad_n <= 3
+            return "666.当日アクセス"
         end
 
         r_low = 80
@@ -1558,7 +1583,7 @@ module Twt
         elem << unaccessible_twt_count
 
 
-        key1 = get_key_elem_sub(twt, dayn, pred, chk, todo_cnt, unaccessible_twt_count)
+        key1 = get_key_elem_sub(twt, dayn, pred, chk, todo_cnt, unaccessible_twt_count, lad_n)
         #key2 = Util::format_num(twt.rating, 1)
         #key3 = Util::format_num(pred, 10)
         #key = "#{key1}|||#{key2}|||#{key3}"
@@ -1904,6 +1929,14 @@ module Twt
         end
 
         def filename = File.basename @path
+
+        def time2tweet_id
+            Twt::time2tweet_id(@timestamp)
+        end
+
+        def tweet_id_with_comma
+            Twt::tweet_id_with_comma self.time2tweet_id
+        end
     end
 
     # =========================================================================

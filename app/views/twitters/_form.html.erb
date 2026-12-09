@@ -62,10 +62,12 @@
         <% link_str_i += "(★指定★)" %>
         <% right_home = false %>
       <% else %>
-        <% pnum = Twt::image_num_a_post(tweet_id_list) %>
-        <% pnum_n = 1 %>
-        <% if pnum > pnum_n %>
-          <% link_str_h += "(★複数枚投稿が多い★)" %>
+        <%# pnum = Twt::image_num_a_post(tweet_id_list.first(100)) %>
+        <%# pnum_n = 1 %>
+        <%# if pnum > pnum_n %>
+        <% ratio = Twt::multi_image_post_ratio(tweet_id_list.first(100)) %>
+        <% if ratio >= 30 %>
+          <% link_str_h += "(★複数枚投稿が多い(#{ratio}%)★)" %>
           <% right_home = true %>
         <% else %>
           <% right_home = false %>
@@ -73,7 +75,7 @@
       <% end %>
 
       [
-      <% if right_home %>
+      <% if false and right_home %>
         <%= link_to_ex(link_str_i, Twt::twt_user_photo_url(@twitter.twtid)) %>
         |<%= link_to_ex(link_str_h, Twt::twt_user_url(@twitter.twtid)) %>
       <% else %>
@@ -92,7 +94,7 @@
         <% elsif @twitter.disp_tab_target == Twitter::DISP_TAB::DT_MEDIA %>
         <% elsif @twitter.sp? %>
         <% else %>
-          <% pnum = Twt::image_num_a_post(tweet_id_list) %>
+          <% pnum = Twt::image_num_a_post(tweet_id_list.first(100)) %>
           <% pnum_n = 1 %>
           <% if pnum > pnum_n %>
             <% post_tab = true %>
@@ -120,6 +122,14 @@
         <% end %>
       <% end %>
     </h3>
+
+    <% pnum = Twt::image_num_a_post(tweet_id_list.first(100)) %>
+    <% if pnum > 1 %>
+        <b>1投稿あたりの平均画像数:</b>
+        <%= pnum %>
+        <font color="orange">★複数★</font>
+        <br />
+    <% end %>
   <% end %>
 
   <div>
@@ -189,6 +199,7 @@
     <input type="button" value="83" onclick="set_value_twt('rating', 83);" class="btn_s" />
     <input type="button" value="82" onclick="set_value_twt('rating', 82);" class="btn_s" />
     <input type="button" value="80" onclick="set_value_twt('rating', 80);" class="btn_s" />
+    <input type="button" value="78" onclick="set_value_twt('rating', 78);" class="btn_s" />
     <input type="button" value="75" onclick="set_value_twt('rating', 75);" class="btn_s" />
     <input type="button" value="70" onclick="set_value_twt('rating', 70);" class="btn_s" />
     <br />
@@ -197,6 +208,11 @@
     |
     <input type="button" value="+1↑" onclick="plus_value('rating', 1);" class="btn_s btn_s_plus" />
     <input type="button" value="-1↓" onclick="plus_value('rating', -1);" class="btn_s" />
+  </div>
+
+  <div>
+    <%= form.label :ヒット率, style: "display: block" %>
+    <%= form.number_field :hit_rate %>
   </div>
 
   <div>
@@ -242,10 +258,10 @@
       include_blank: "選択して下さい" %>
     
     <br />
-    <input type="button" value="TWT巡回に変更" onclick="set_noupdate(0);" />
+    <input type="button" value="TWT巡回" onclick="set_noupdate(0);" />
     <input type="button" value="最近更新してない？" onclick="set_noupdate(4); set_value_twt('update_frequency', 1);" />
-    <input type="button" value="長期更新なしに変更" onclick="set_noupdate(2); set_value_twt('update_frequency', 0);" />
-    <input type="button" value="凍結に変更" onclick="set_noupdate(7); set_value_twt('update_frequency', 0);" />
+    <input type="button" value="長期更新なし" onclick="set_noupdate(2); set_value_twt('update_frequency', 0);" />
+    <input type="button" value="凍結" onclick="set_noupdate(7); set_value_twt('update_frequency', 0);" />
     <script>
       function set_noupdate(idx) {
         let status_sel_box = getElemTwt('status');
@@ -459,10 +475,11 @@
 
   <div>
     <%= TwittersHelper::PRIVATE_ICON %>
-    <%= form.label :private_account, style: "display: block" %>
+    <%= form.label :公開・非公開, style: "display: block" %>
 
     <%= form.radio_button :private_account, Twitter::TWT_VISIBILITY::TV_PRIVATE %>
     <%= form.label "private_account_#{Twitter::TWT_VISIBILITY::TV_PRIVATE}", Twitter::TWT_VISIBILITY::TV_PRIVATE %>
+    <%= TwittersHelper::PRIVATE_ICON %>
     <br />
 
     <%= form.radio_button :private_account, Twitter::TWT_VISIBILITY::TV_OPEN %>

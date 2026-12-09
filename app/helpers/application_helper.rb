@@ -124,6 +124,19 @@ module ApplicationHelper
         end
     end
 
+    def format_timestamp(time, zone: Time.zone)
+        return nil if time.blank?
+
+        localized_time = time.in_time_zone(zone)
+        current_year = zone.now.year
+
+        if localized_time.year == current_year
+            localized_time.strftime("%m/%d %H:%M:%S")
+        else
+            localized_time.strftime("%Y/%m/%d %H:%M:%S")
+        end
+    end
+
     def format_seconds(seconds)
         #duration = seconds.to_i.seconds
         #parts = duration.parts

@@ -10,7 +10,7 @@ module TweetInfo
     end
 
     def self.get_tweet_info(filename)
-        tweet_id, pic_no, media_id = get_tweet_info_ex(filename)
+        tweet_id, pic_no, media_id, base64str = get_tweet_info_ex(filename)
         if tweet_id == 0
             tweet_id = media_id
         end
@@ -20,9 +20,10 @@ module TweetInfo
     def self.get_tweet_info_ex(filename)
         dbg = true
         tweet_id = 0
-        media_id = 0
+        media_id = nil
+        base64str = ""
         pic_no = 0
-        #guess = false
+        guess = false
 
         if filename =~ /(\d+)\s(\d+)\s(\d+\-\d+\-\d+)/
             tweet_id = $1.to_i
@@ -87,7 +88,7 @@ module TweetInfo
             #STDERR.puts
             #STDERR.puts %!regex no hit:#{filename}!
         end
-        [tweet_id, pic_no, media_id]
+        [tweet_id, pic_no, media_id, base64str]
     end
 
     def self.get_tweet_info_from_filepath(filepath)

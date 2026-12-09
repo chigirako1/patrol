@@ -164,10 +164,10 @@
                     <%= format_seconds delta.to_i %>以上
                 <% end %>
                 <br />
-                [<%= match_i.timestamp %>]
+                [<%= format_timestamp match_i.timestamp %>]
                 <%= image_link(match_i.path) %>
-                <%= match_i.filename %>
-                [<%= Twt::tweet_id_with_comma Twt::time2tweet_id(match_i.timestamp) %>]
+                "<%= match_i.filename %>""
+                [<%= match_i.tweet_id_with_comma %>]
                 <hr />
             <% end %>
         <% end %>
