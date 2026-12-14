@@ -489,7 +489,7 @@
                     <% if true %>
                         (<%= smart_date Twt::get_timestamp(tweet_id) %>)
                         "<b><%= tweet.status %><%= "@#{tweet.screen_name}" if tweet.screen_name != twitter.twtid %></b>"
-                        <% if tweet.status != Tweet::StatusEnum::DUPLICATE %>
+                        <% if tweet.status != Tweet::StatusEnum::DUPLICATE and tweet.status != Tweet::StatusEnum::SAVED %>
                             (id変わったとき用→)
                             <%= link_to_ex(tweet_id, Twt::twt_tweet_url_dev(tweet_id)) %>
                         <% end %>

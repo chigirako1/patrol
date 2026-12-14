@@ -187,7 +187,7 @@ class TwittersController < ApplicationController
     param_target = twt_params.param_target
     param_grp_sort_by = twt_params.param_grp_sort_by
     #param_grp_sort_spec = twt_params.param_grp_sort_spec
-    prm_todo_cnt = twt_params.prm_todo_cnt
+    #prm_todo_cnt = twt_params.prm_todo_cnt
     #no_pxv = twt_params.no_pxv
     @thumbnail = twt_params.thumbnail
     
@@ -500,7 +500,7 @@ class TwittersController < ApplicationController
       # else
       #   todo_cnt = 0
       # end
-      known_ids = @url_list_summary.map {|x| x.screen_name if x.todo_cnt >= prm_todo_cnt}.compact
+      known_ids = @url_list_summary.map {|x| x.screen_name if x.todo_cnt >= twt_params.prm_todo_cnt}.compact
       twitters = twitters.select {|x| known_ids.include?(x.twtid) }
       
       twitters = twitters.sort_by {|x| [-(x.rating||0), -x.prediction, x.last_access_datetime]}
@@ -516,6 +516,13 @@ class TwittersController < ApplicationController
       @twitters_total_count = @twitters_group.sum {|k,v| v.count}
       return
     when ModeEnum::MODE_ALL
+      if twt_params.prm_todo_cnt > 0
+        #filename = twt_params.filename
+        filename = "thisyear"
+        known_twt_url_list, _ = Twitter::url_list(filename)
+        @url_list_summary = Tweet::url_list_summary(known_twt_url_list)
+      end
+
       case twt_params.filename
       when FileEnum::FILE_TWEET
         #???なんの機能？
@@ -834,6 +841,12 @@ class TwittersController < ApplicationController
         STDERR.puts %!index_select()tab:#{twitters.size}\t'#{twt_params.disp_tab_target}'!
         twitters = twitters.select {|x| x.disp_tab_target == twt_params.disp_tab_target}
         STDERR.puts %!index_select()tab:#{twitters.size}!
+      end
+
+      if twt_params.prm_todo_cnt > 0
+        STDERR.puts %!index_select()todo:#{twitters.size}\t'#{twt_params.prm_todo_cnt}'!
+        twitters = twitters.select {|x| x.todo_cnt_chk?(@url_list_summary, twt_params.prm_todo_cnt)}
+        STDERR.puts %!index_select()todo:#{twitters.size}!
       end
 
       twitters

@@ -308,6 +308,8 @@ module Twt
             sname = $1.downcase
         end
 
+        STDERR.puts %!"#{dirname}(#{sname})"!
+
         if sname == nil or sname.size == 1
             return []
         end
@@ -319,7 +321,7 @@ module Twt
             end
         end
 
-        STDERR.puts %!"#{dirname}"\t"#{sname}"\t#{results.size}!
+        #STDERR.puts %!"#{__LINE__}:\t#{dirname}"\t"#{sname}"\t#{results.size}!
 
         results
     end
@@ -1085,6 +1087,7 @@ module Twt
             end
             STDERR.puts %!"#{path}"\t#{twt_id_str}!
         else
+            #STDERR.puts %!"#{path}"\t#{tweet_id}! if tweet_id == nil
             twt_id_str = tweet_id_with_comma(tweet_id)
             ul_datestr = timestamp_str(tweet_id)
             date_str = %!【#{ul_datestr}】!
@@ -1197,7 +1200,10 @@ module Twt
     end
 
     def self.multi_image_post_ratio(tweet_id_list)
-        Util::duplicate_value_ratio tweet_id_list
+        ratio = Util::duplicate_value_ratio tweet_id_list
+        #STDERR.puts %!#{tweet_id_list}%!
+        #STDERR.puts %!#{tweet_id_list.size}:ratio=#{ratio}%!
+        ratio
     end
 
     def self.image_num_a_post(tweet_id_list)
@@ -1532,20 +1538,23 @@ module Twt
         end
         
         month_n = Util::format_num(month_v, 1)
-        r_s = Util::format_num(twt.rating, 1)
         p_s = Util::format_num(pred, 15)
         if month_v > 0
+            r_s = Util::format_num(twt.rating, 4)
             cate_no = 890
-            %!#{cate_no}.#{month_n}ヵ月|#{r_s}|#{p_s}!
+            #%!#{cate_no}.#{month_n}ヵ月|#{r_s}|#{p_s}!
+            %!#{cate_no}.#{month_n}ヵ月【#{r_s}～】!
         else
+            r_s = Util::format_num(twt.rating, 1)
             week_n = Util::format_num(dayn / 7, 1)
             if twt.rating > 85
                 cate_no = 850
-                %!#{cate_no}.#{p_s}件↑|#{week_n}週|【#{r_s}】!
+                #%!#{cate_no}.#{p_s}件↑|#{week_n}週|【#{r_s}】!
+                %!#{cate_no}.#{p_s}件↑【#{r_s}】!
             else
                 cate_no = 810
                 #%!#{cate_no}.【#{r_s}】|#{p_s}件↑!
-                %!#{cate_no}.#{week_n}週|【#{r_s}】!
+                %!#{cate_no}.#{week_n}週【#{r_s}】!
             end
         end
     end

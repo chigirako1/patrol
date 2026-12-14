@@ -923,11 +923,17 @@
 
         <% grp_str3 = "{[残url_cnt0件]}{am}ヶ月【{r4}～】#{Twitter::TWT_H_SEPARATOR}{px15}件~" %>
         <% url_cnt3 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str3, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
-        <% grp_str2 = "{[残url_cnt件]}【{r4}~】|{p15}件~#{Twitter::TWT_H_SEPARATOR}{az}" %>
-        <% url_cnt2 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str2, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
-        <%# grp_str = "{[残url_cnt件]}{am}ヶ月#{Twitter::TWT_H_SEPARATOR}{p25}件~|{az}" %>
-        <% grp_str = "{[残url_cnt件]}{am}ヶ月#{Twitter::TWT_H_SEPARATOR}【{r4}~】{px15}件~" %>
-        <% url_cnt1 = artists_twt_index_path(filename: file, grp_sort_spec: grp_str, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
+
+        <% grp_str_p = "{[残url_cnt件]}【{r4}~】|{px15}件~#{Twitter::TWT_H_SEPARATOR}{az}" %>
+        <% url_cnt_p = artists_twt_index_path(filename: file, grp_sort_spec: grp_str_p, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
+
+        <%# grp_str_a = "{[残url_cnt件]}{am}ヶ月#{Twitter::TWT_H_SEPARATOR}【{r4}~】{px15}件~" %>
+        <% grp_str_a = "{[残url_cnt件]}{am}ヶ月#{Twitter::TWT_H_SEPARATOR}【{r}】" %>
+        <% url_cnt_a = artists_twt_index_path(filename: file, grp_sort_spec: grp_str_a, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
+
+        <%# grp_str_r = "{[残url_cnt件]}【{r}】#{Twitter::TWT_H_SEPARATOR}{px15}件~" %>
+        <% grp_str_r = "{[残url_cnt件]}【{r}】{am}ヶ月#{Twitter::TWT_H_SEPARATOR}{px15}件~" %>
+        <% url_cnt_r = artists_twt_index_path(filename: file, grp_sort_spec: grp_str_r, target: ArtistsController::FileTarget::TWT_PXV_ALL, show_times: show_times) %> 
 
         "<%= file %>"
         | <%= link_to_ex("all", url_all) %>
@@ -941,8 +947,9 @@
         | <%= link_to_ex(file + "[i]", url_i) %>
         |■
         | <%= link_to_ex("urlcnt残件なし用", url_cnt3) %>
-        | <%= link_to_ex("urlcnt予測数数順", url_cnt2) %>
-        | <%= link_to_ex("urlcntアクセス日順", url_cnt1) %>
+        | <%= link_to_ex("urlcnt評価順", url_cnt_r) %>
+        | <%= link_to_ex("urlcntアクセス日順", url_cnt_a) %>
+        | <%= link_to_ex("urlcnt予測数数順", url_cnt_p) %>
         "<%= file %>"
 
         <% if d.month % 3 == 0 %>
@@ -1086,7 +1093,7 @@
 
                 <% results = Twt::search_new_screen_name_from_txt(@unknown_screen_name_list, elem.search_word2) %>
                 <% if results.presence %>
-                    <br />
+                    <hr />
                     未登録ユーザー("<%= elem.search_word2 %>")：<%= results.size %>件▽
                     <br />
                     <% results.first(15).each do |x| %>
@@ -1098,24 +1105,27 @@
                     <% end %>
                 <% end %>
 
-                <%# result = Twitter.search_records(search_word, Twitter::DRAWING_METHOD::DM_AI) %>
-                <% result = Twitter.search_records(search_word) %>
                 <% hhh = 5 %>
-                <%= %!(#{result.size})! if result.size > hhh %>
+                <% search_word_wk = search_word %>
+                <% result = Twitter.search_records(search_word_wk) %>
+                <% if result.size == 0 or result.size > hhh %>
+                    <%#= %!xx登録済みユーザー("#{search_word_wk}")検索結果：#{result.size}件! %>
+                    <% search_word_wk = elem.search_word2 %>
+                    <% result = Twitter.search_records(search_word_wk) %>
+                    <%#= %!yy登録済みユーザー("#{search_word_wk}")検索結果：#{result.size}件! %>
+                <% end %>
 
-                <% if result.size > 0 and result.size <= hhh %>
-                    全<%= result.size %>件
-                    <% result.each do |twt| %>
-                        <hr />
-                        ■<%= "【#{dm_icon(twt.drawing_method)}#{twt.rating}】#{twt.twtname}" %><b><%= "(@#{twt.twtid} )" %></b>
-                        <br />
-                        <%= twitter_info_tag_ex(twt.twtid) %>
-                    <% end %>
-                <% else %>
+                <hr />
+                <%= %!登録済みユーザー("#{search_word_wk}")：#{result.size}件! %>▽
+
+                <% result.first(hhh).each do |twt| %>
+                    ■<%= "【#{dm_icon(twt.drawing_method)}#{twt.rating}】#{twt.twtname}" %><b><%= "(@#{twt.twtid} )" %></b>
+                    <br />
+                    <%= twitter_info_tag_ex(twt.twtid) %>
+                    <hr />
                 <% end %>
             <% end %>
 
-            <hr />
         <% end %>
     <% end %>
 
@@ -1256,7 +1266,6 @@
         <% value.each.with_index(1) do |twt, idx| %>
             <% pred = twt.prediction_h_ex %>
             <% if pred > 25 %>
-                <%# bgcolorz = "orange" %>
                 <% bgcolorz = yellow_shade(pred) %>
             <% elsif pred < 1 %>
                 <% bgcolorz = "lightgray" %>
@@ -1267,27 +1276,25 @@
                 <% bgcolorz = bgcolorx %>
             <% end %>
 
-            <% if bgcolorz %>
-                <!-- <div style="background-color: #e0f7fa; padding: 10px;"> -->
-                <span style="background-color: <%= bgcolorz %>;">
-            <% end %>
-
             <%= Util::format_num idx, 1, 2 %>:
             <% if twt.sp? %>
                 ★大★
             <% end %>
+            <% if bgcolorz %>
+                <span style="background-color: <%= bgcolorz %>;">
+            <% end %>
             予測:<%= pred %>
+            <% if bgcolorz %>
+                </span>
+            <% else %>
+            <% end %>
+
             <%= %![#{dm_disp twt.drawing_method}]! if twt.drawing_method != Twitter::DRAWING_METHOD::DM_AI %>
             【<%= twt.rating %><%= restr_disp(twt.r18) %>】
             <%= twt.twtname %>
             (@<%= twt.twtid %>)
             [<%= link_to_ex("■TWT■", twitter_path(twt, file_check: 't')) %>]
             A:<%= twt.last_access_datetime_disp %>
-            <% if bgcolorz %>
-                <!--</div>-->
-                </span>
-            <% else %>
-            <% end %>
             <br />
         <% end %>
     <% end %>

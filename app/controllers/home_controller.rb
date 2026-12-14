@@ -1161,30 +1161,6 @@ class HomeController < ApplicationController
           )
       },
       { :label => "-", :path => "" },
-      { :label => "26/08 tweet日順",
-          :path => artists_twt_index_path(
-            filename: "target2608",
-            rating: rating_std,
-            target: ArtistsController::FileTarget::TWT_PXV_ALL,
-            grp_sort_spec: "[{残url_cnt件}]{p50}件~|{tweet_dt週前}#{Twitter::TWT_H_SEPARATOR}【{r}】|{az}",
-          )
-      },
-      { :label => "26/09 tweet日順",
-          :path => artists_twt_index_path(
-            filename: "target2609",
-            rating: rating_std,
-            target: ArtistsController::FileTarget::TWT_PXV_ALL,
-            grp_sort_spec: "[{残url_cnt件}]{p50}件~|{tweet_dt週前}#{Twitter::TWT_H_SEPARATOR}【{r}】|{az}",
-          )
-      },
-      { :label => "26/09 優先度順",
-          :path => artists_twt_index_path(
-            filename: "target2609",
-            rating: rating_std,
-            target: ArtistsController::FileTarget::TWT_PXV_ALL,
-            grp_sort_spec: "{[残url_cnt0件]}【{r}】#{Twitter::TWT_H_SEPARATOR}{p25}~",
-          )
-      },
       { :label => "-", :path => "" },
       { :label => "今月ファイル+1 優先度・アクセス日順",
           :path => artists_twt_index_path(
@@ -1307,7 +1283,7 @@ class HomeController < ApplicationController
             show_times: 1,
             #pred: 5,
             target: ArtistsController::FileTarget::TWT_PXV_ALL,
-            grp_sort_spec: TwittersController::GRP_SPC_T_U_R_PX_R,
+            grp_sort_spec: TwittersController::GRP_SPC_T_U_R_PX_AZ,
           )
       },
       { :label => "先月ファイル (アクセス日)",

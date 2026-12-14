@@ -46,7 +46,8 @@
   <%= link_to(%!表示リフレッシュ!, twitter_path(@twitter, refresh: "y"), class: 'button button_b') if @twitter.twtid %>
 
   <% if @twitter.twtid %>
-    <% tweet_id_list = twt_pic_list.first(100).map {|x| x[2][0]} %>
+    <% sample_n = 60 %>
+    <% tweet_id_list = twt_pic_list.first(sample_n).map {|x| x[2][0]} %>
     <h3>
       TWTを開く→
 
@@ -65,7 +66,7 @@
         <%# pnum = Twt::image_num_a_post(tweet_id_list.first(100)) %>
         <%# pnum_n = 1 %>
         <%# if pnum > pnum_n %>
-        <% ratio = Twt::multi_image_post_ratio(tweet_id_list.first(100)) %>
+        <% ratio = Twt::multi_image_post_ratio(tweet_id_list) %>
         <% if ratio >= 30 %>
           <% link_str_h += "(★複数枚投稿が多い(#{ratio}%)★)" %>
           <% right_home = true %>
@@ -94,7 +95,7 @@
         <% elsif @twitter.disp_tab_target == Twitter::DISP_TAB::DT_MEDIA %>
         <% elsif @twitter.sp? %>
         <% else %>
-          <% pnum = Twt::image_num_a_post(tweet_id_list.first(100)) %>
+          <% pnum = Twt::image_num_a_post(tweet_id_list) %>
           <% pnum_n = 1 %>
           <% if pnum > pnum_n %>
             <% post_tab = true %>
@@ -200,8 +201,8 @@
     <input type="button" value="82" onclick="set_value_twt('rating', 82);" class="btn_s" />
     <input type="button" value="80" onclick="set_value_twt('rating', 80);" class="btn_s" />
     <input type="button" value="78" onclick="set_value_twt('rating', 78);" class="btn_s" />
-    <input type="button" value="75" onclick="set_value_twt('rating', 75);" class="btn_s" />
-    <input type="button" value="70" onclick="set_value_twt('rating', 70);" class="btn_s" />
+    <input type="button" value="76" onclick="set_value_twt('rating', 76);" class="btn_s" />
+    <input type="button" value="72" onclick="set_value_twt('rating', 72);" class="btn_s" />
     <br />
     <input type="button" value="+5↑" onclick="plus_value('rating', 5);" class="btn_s btn_s_plus" />
     <input type="button" value="-5↓" onclick="plus_value('rating', -5);" class="btn_s" />
@@ -261,7 +262,7 @@
     <input type="button" value="TWT巡回" onclick="set_noupdate(0);" />
     <input type="button" value="最近更新してない？" onclick="set_noupdate(4); set_value_twt('update_frequency', 1);" />
     <input type="button" value="長期更新なし" onclick="set_noupdate(2); set_value_twt('update_frequency', 0);" />
-    <input type="button" value="凍結" onclick="set_noupdate(7); set_value_twt('update_frequency', 0);" />
+    <input type="button" value="凍結🧊" onclick="set_noupdate(7); set_value_twt('update_frequency', 0);" />
     <script>
       function set_noupdate(idx) {
         let status_sel_box = getElemTwt('status');

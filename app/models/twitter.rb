@@ -103,9 +103,9 @@ class Twitter < ApplicationRecord
 
         twitters = Twitter.all
         twitters = twitters.where(where_phrase)
-        #twitters = twitters.select {|x| x.status == TWT_STATUS::STATUS_PATROL and !x.sp?}.sort_by {|x| [x.drawing_method||"", -(x.rating||0)]}
-        twitters = twitters.select {|x| x.search_target?}.sort_by {|x| [x.drawing_method||"", -(x.rating||0)]}
-
+        twitters = twitters.select {|x| x.search_target?}
+        twitters = twitters.sort_by {|x| [x.drawing_method||"", -(x.rating||0)]}
+        
         if drawing_method
             twitters = twitters.select {|x| !(x.drawing_method.presence) || x.drawing_method == drawing_method}
         end
@@ -689,6 +689,18 @@ class Twitter < ApplicationRecord
         ]
     end
 
+    def todo_cnt_chk?(url_list_summary, todo_cnt)
+        if url_list_summary
+            ele = url_list_summary.find {|x| x.screen_name == self.twtid}
+            if ele
+                if ele.todo_cnt >= todo_cnt
+                    return true
+                end
+            end
+        end
+        false
+    end
+
     TwtStsStruct = Struct.new(:requiresChecking)
 
     def update_chk?
@@ -799,7 +811,7 @@ class Twitter < ApplicationRecord
     end
 
     def search_target?
-        if self.status == TWT_STATUS::STATUS_PATROL
+        if self.status == TWT_STATUS::STATUS_PATROL or !self.status.presence
             return true
         end
 

@@ -372,6 +372,7 @@ class ArtistsController < ApplicationController
     SORT_FILENUM_DSC = "ファイル数▽降順"
     SORT_FILENUM_ASC = "ファイル数△昇順"
     SORT_REGISTER_O2N = "登録日(旧→新)"
+    ST_TWT_RATING = "twt-rating"
   end
 
   module GROUP_TYPE
@@ -1314,7 +1315,9 @@ class ArtistsController < ApplicationController
         artists = artists.sort_by {|x| [x.last_ul_datetime]}
       when "twtid"
         artists = artists.sort_by {|x| [x.twtid]}
-      when SORT_TYPE::SORT_FILENUM_DSC #"filenum"
+      when SORT_TYPE::ST_TWT_RATING
+        artists = artists.sort_by {|x| [-x.twt_rating]}
+      when SORT_TYPE::SORT_FILENUM_DSC
         artists = artists.sort_by {|x| [-x.filenum]}
       when SORT_TYPE::SORT_FILENUM_ASC
         artists = artists.sort_by {|x| [x.filenum]}

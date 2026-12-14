@@ -129,12 +129,17 @@
               <br />
               [登録<%= cdw %>週前]
             <% end %>
-          </td>
-          <td>
+
             <% if @url_list_summary %>
               <% ele = @url_list_summary.find {|x| x.screen_name == twitter.twtid} %>
-              [<%= ele.todo_cnt %>件]
+              <% if ele %>
+                <br />
+                [<%= ele.todo_cnt %>件]
+              <% end %>
             <% end %>
+          </td>
+          <td>
+            
             <%= TwittersHelper::PRIVATE_ICON if twitter.private? %>
             <%= dm_disp(twitter.drawing_method) %>【<%= twitter.rating %>】<%= restr_disp twitter.r18 %>
             <br />

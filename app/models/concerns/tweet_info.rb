@@ -12,7 +12,10 @@ module TweetInfo
     def self.get_tweet_info(filename)
         tweet_id, pic_no, media_id, base64str = get_tweet_info_ex(filename)
         if tweet_id == 0
-            tweet_id = media_id
+            if media_id
+                tweet_id = media_id
+            else
+            end
         end
         [tweet_id, pic_no]
     end

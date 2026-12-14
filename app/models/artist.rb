@@ -440,6 +440,19 @@ class Artist < ApplicationRecord
         pred
     end
 
+    def twt_rating
+        rat = nil
+        if self.twtid
+            t = Twitter.find_by(twtid: self.twtid)
+            if t
+                if t.rating.presence
+                    rat = t.rating
+                end
+            end
+        end
+        (rat||0)
+    end
+
     def pic_path
         pathlist = Pxv::get_pathlist(pxvid)
         pathlist[0]

@@ -67,7 +67,7 @@ class TwtImageList
             #tweet_id, pic_no = TweetInfo::get_tweet_info_from_filepath(fpath)
             tweet_id, pic_no, media_id, base64str = TweetInfo::get_tweet_info_ex(File.basename fpath)
             if tweet_id == 0
-                tweet_id = media_id
+                tweet_id = media_id if media_id
             end
             download_datetime = nil
             @list << TwtImage.new(tweet_id, pic_no, fpath, base64str, download_datetime)
